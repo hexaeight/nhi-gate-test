@@ -1,0 +1,63 @@
+# THE GATE (HexaEight NHI, test 2026-12-04). Starts after `incoming-received`, always from main's copy (workflow_run), so Azure
+# (which trusts only main of this repo) gives it the NHI's keys. It opens the sealed packages of that push and applies
+# the allowed ones to their branch as the NHI's GitHub App; the verdict appears as a status on the push.
+name: gate
+on:
+  workflow_run:
+    workflows: [incoming-received]
+    types: [completed]
+
+permissions:
+  contents: read
+  statuses: write
+  id-token: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Get the HexaEight library (release v0.3.2) and check it is the published file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.3.2 -R hexaeight/nhi-azure -p 'HexaEight.NhiHost.dll' -D lib
+          echo "f64d687bf31c57e4b2a1a3b4a0a5700df35294c391d245dcf43a3cc800a95563  lib/HexaEight.NhiHost.dll" | sha256sum -c -
+
+      - name: Build the gate (it is also the NHI, for requests the person sealed in their browser)
+        run: dotnet build gate -c Release
+
+      - name: Sign in to Azure with this run's GitHub token (no secret)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Open the sealed packages and decide
+        env:
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PUSHER: ${{ github.event.workflow_run.actor.login }}
+          GITHUB_TOKEN: ${{ github.token }}
+          NHI_STORE: azureblob:https://nhistwfdss4gp4zuls.blob.core.windows.net/data
+          NHI_SIGN_KEY: https://kvnhiwfdss4gp4zuls.vault.azure.net/keys/nhi-sign/52988268a0c14d15ae923915a769f772
+          NHI_WRAP_KEY: https://kvnhiwfdss4gp4zuls.vault.azure.net/keys/nhi-wrap
+          NHI_OWNER: ${{ secrets.NHI_OWNER }}   # a secret only so the public log masks it
+          NHI_REACH: owner
+          NHI_SETUP_ORIGIN: https://www.hexaeight.com
+          NHI_IP_BLOCK: 'off'
+          GITHUB_APP_ID: '6052196'
+          GITHUB_APP_KEY: https://kvnhiwfdss4gp4zuls.vault.azure.net/keys/github-app-key/aea8cc7594d943979b60b885433d99ae
+          GITHUB_INSTALLATION_ID: '188865116'
+          ALLOWED_BRANCHES: glyph-target
+          # the App's own bot (pushes delivered by the NHI, no person's GitHub account) - its public login and noreply address
+          APP_BOT_LOGIN: 'hexaeight-nhi-test[bot]'
+          APP_BOT_EMAIL: '364658508+hexaeight-nhi-test[bot]@users.noreply.github.com'
+        run: dotnet gate/bin/Release/net10.0/Gate.dll

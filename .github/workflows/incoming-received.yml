@@ -1,0 +1,14 @@
+# Something landed on `incoming`. This workflow does NOTHING and has no rights: it only exists so
+# that the gate runs AFTER it (workflow_run), and the gate always runs main's copy - a push to incoming cannot change it.
+name: incoming-received
+on:
+  push:
+    branches: [incoming]
+
+permissions: {}
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "A change landed on incoming; the gate (main's copy) checks it next."

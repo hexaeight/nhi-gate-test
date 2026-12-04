@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the NHI library may use ASP.NET Core types; the runner's .NET SDK carries that framework -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Azure.Identity" Version="1.13.1" />
+    <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.7.0" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.22.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 2026-12-04: the gate also IS the NHI (opens DDE requests). Downloaded by the workflow from the hexaeight/nhi-azure
+         v0.3.2 release and checked (sha256) before the build. -->
+    <Reference Include="HexaEight.NhiHost">
+      <HintPath>../lib/HexaEight.NhiHost.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
