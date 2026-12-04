@@ -46,18 +46,19 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           PUSHER: ${{ github.event.workflow_run.actor.login }}
           GITHUB_TOKEN: ${{ github.token }}
-          NHI_STORE: azureblob:https://nhistwfdss4gp4zuls.blob.core.windows.net/data
-          NHI_SIGN_KEY: https://kvnhiwfdss4gp4zuls.vault.azure.net/keys/nhi-sign/52988268a0c14d15ae923915a769f772
-          NHI_WRAP_KEY: https://kvnhiwfdss4gp4zuls.vault.azure.net/keys/nhi-wrap
+          # 12-04: the AGENT-KIND NHI (reach public: the owner's rules decide who may call which operation)
+          NHI_STORE: azureblob:https://nhistmi25m4ahn4gus.blob.core.windows.net/data
+          NHI_SIGN_KEY: https://kvnhimi25m4ahn4gus.vault.azure.net/keys/nhi-sign/0298387a584d4a85854b0d53d35476d9
+          NHI_WRAP_KEY: https://kvnhimi25m4ahn4gus.vault.azure.net/keys/nhi-wrap/9a0e212542984e1a87b703885c41f1ef
           NHI_OWNER: ${{ secrets.NHI_OWNER }}   # a secret only so the public log masks it
-          NHI_REACH: owner
+          NHI_REACH: public
           NHI_SETUP_ORIGIN: https://www.hexaeight.com
           NHI_IP_BLOCK: 'off'
-          GITHUB_APP_ID: '6052196'
-          GITHUB_APP_KEY: https://kvnhiwfdss4gp4zuls.vault.azure.net/keys/github-app-key/aea8cc7594d943979b60b885433d99ae
-          GITHUB_INSTALLATION_ID: '188865116'
+          GITHUB_APP_ID: '6055003'
+          GITHUB_APP_KEY: https://kvnhimi25m4ahn4gus.vault.azure.net/keys/github-app-key/161b3e0f5f3349eabb4332da84916645
+          GITHUB_INSTALLATION_ID: '188933609'
           ALLOWED_BRANCHES: glyph-target
           # the App's own bot (pushes delivered by the NHI, no person's GitHub account) - its public login and noreply address
-          APP_BOT_LOGIN: 'hexaeight-nhi-test[bot]'
-          APP_BOT_EMAIL: '364658508+hexaeight-nhi-test[bot]@users.noreply.github.com'
+          APP_BOT_LOGIN: 'hexaeight-nhi-agent-test[bot]'
+          APP_BOT_EMAIL: '364749025+hexaeight-nhi-agent-test[bot]@users.noreply.github.com'
         run: dotnet gate/bin/Release/net10.0/Gate.dll
